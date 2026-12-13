@@ -209,8 +209,15 @@ function drawCard(x,y,w,h,inst,opts={}){const card=CARD(inst.id),e=effOf(inst);
  if(e.retain)txt('RETAIN',x+w-10,y+h*.595+14,13,TEAL,'right',900);
  if(e.exhaust)txt('EXHAUST',x+w-10,y+h*.595+14,13,CORAL,'right',900);
  wrap(card.desc+(inst.up?' (upgraded)':''),x+w/2,y+h*.755,w-28,Math.min(22,w*.105),INK,'center',Math.min(25,w*.12));
- if(h>330){const fl={Attack:'Fold it sharp. Throw it true.',Skill:'A clever crease saves the boat.',Power:'It stays folded all fight long.'}[card.type];
-  txt(fl,x+w/2,y+h-58,19,'#8a7a5f','center',700);pill(x+w/2-86,y+h-44,172,32,RARITY[card.rarity],`COST ${card.cost} · ${card.rarity.toUpperCase()}`,16);}
+ if(h>330){const FLAVOR={kraken:'Eight arms, each a folded storm.',unfold:'Open the world. Mind the creases.',
+   thousand:'One wish, folded a thousand times.',tsunami:'The sea, folded once, falls twice.',
+   fortress:'A castle that floats. Mostly.',phoenix:'Burns bright, refolds brighter.',
+   compass:'It points where the paper bends.',leviathan:'The deep, creased into a whale.',
+   moon:'The tide answers to a paper moon.',dragon:'Scales of vellum, breath of gales.',
+   heart:'It beats in careful creases.',finalfold:'One last crease ends the storm.'};
+  const fl=FLAVOR[card.id]||{Attack:'Fold it sharp. Throw it true.',Skill:'A clever crease saves the boat.',Power:'It stays folded all fight long.'}[card.type];
+  let ffs=19;g.font=`700 ${ffs}px "Trebuchet MS",sans-serif`;while(g.measureText(fl).width>w-24&&ffs>12){ffs--;g.font=`700 ${ffs}px "Trebuchet MS",sans-serif`;}
+  txt(fl,x+w/2,y+h-58,ffs,'#8a7a5f','center',700);pill(x+w/2-86,y+h-44,172,32,RARITY[card.rarity],`COST ${card.cost} · ${card.rarity.toUpperCase()}`,16);}
  // cost sun
  const cr=Math.min(34,Math.max(24,w*.15));circ(g,x+10,y+10,cr,SUN);txt(String(card.cost),x+10,y+11,cr*1.15,INK,'center',900);
  g.restore();
@@ -373,8 +380,30 @@ function drawEnd(won){ // clean data-only end screen: no gameplay HUD, no prompt
  const gr=g.createLinearGradient(0,0,0,900);gr.addColorStop(0,'#fff6e3');gr.addColorStop(.6,'#ffe3b3');gr.addColorStop(1,'#b8ecdf');
  g.fillStyle=gr;g.fillRect(0,0,1600,900);
  circ(g,1420,120,66,SUN);ell(g,240,110,110,36,'#fff',null);ell(g,560,76,84,28,'#fff',null);
+ // confetti stars first, so the side panels sit cleanly on top of them
+ if(won)for(let i=0;i<26;i++){const x=i%2?90+(i*53)%250:1260+(i*47)%260,y=200+(i*89)%600;poly(g,[[x,y-13],[x+5,y-4],[x+14,y-3],[x+7,y+4],[x+9,y+13],[x,y+7],[x-9,y+13],[x-7,y+4],[x-14,y-3],[x-5,y-4]],[SUN,CORAL,TEAL,PINK][i%4],null);}
  txt(won?'THE TIDE TURNS':'THE PAPER SINKS',800,104,76,won?INK:'#8a4b3a','center',900);
- txt(won?'PAPER TIDE — 27 Islands, One Paper Boat':'PAPER TIDE — the storm keeps the map… this time',800,162,27,'#5a6b84','center',800);
+ txt(won?'PAPER TIDE: 27 Islands — 40-Card Origami Deckbuilder':'PAPER TIDE — the storm keeps the map… this time',800,162,27,'#5a6b84','center',800);
+ // side panels fill the empty margins; centre panel stays x400-1200, boat/gull below y700
+ const DOT=[CORAL,TEAL,ORANGE,PURPLE,PINK,CYAN,SUN,GREEN];
+ panel(32,206,336,400,'#fff3d6');
+ txt('RELICS CARRIED',200,244,24,PURPLE,'center',900);
+ g.strokeStyle='#17365d22';g.lineWidth=2;g.beginPath();g.moveTo(64,270);g.lineTo(336,270);g.stroke();
+ if(S.relics.length)S.relics.slice(0,8).forEach((r,i)=>{const y=300+i*38;
+  circ(g,72,y,10,DOT[i%DOT.length],'#fff',3);txt(r.name,96,y,22,INK,'left',800);});
+ else txt('none carried',200,320,21,'#5a6b84','center',700);
+ if(S.relics.length>8)txt(`+${S.relics.length-8} more in the hold`,200,584,17,'#5a6b84','center',700);
+ panel(1232,206,336,400,'#fff3d6');
+ txt(`FINAL DECK — ${S.deck.length} FOLDS`,1400,244,24,TEAL,'center',900);
+ g.strokeStyle='#17365d22';g.lineWidth=2;g.beginPath();g.moveTo(1264,270);g.lineTo(1536,270);g.stroke();
+ const strength=inst=>{const c=CARD(inst.id),e=c.eff;
+  return {Rare:3000,Uncommon:2000,Common:1000}[c.rarity]+(e.dmg||0)*(e.hits||1)*(e.aoe?2:1)
+   +(e.block||0)+(e.heal||0)+(e.draw||0)*4+(e.energy||0)*6+(e.power?18:0)+c.cost*2+(inst.up?5:0);};
+ const seen=new Set(),topDeck=[...S.deck].sort((a,b)=>strength(b)-strength(a))
+  .filter(inst=>!seen.has(inst.id)&&seen.add(inst.id)).slice(0,8);
+ if(topDeck.length)topDeck.forEach((inst,i)=>{const y=300+i*38,c=CARD(inst.id);
+  circ(g,1272,y,10,RARITY[c.rarity],'#fff',3);txt(c.name+(inst.up?'+':''),1296,y,22,INK,'left',800);});
+ else txt('no folds left',1400,320,21,'#5a6b84','center',700);
  panel(400,206,800,470);
  const rows=[['Islands sailed',`${S.stats.floors} / 27`],['Beasts felled',S.stats.kills],['Elites felled',S.stats.elites],
   ['Cards folded',S.stats.played],['Damage dealt',S.stats.damage.toLocaleString('en-US')],
@@ -382,10 +411,9 @@ function drawEnd(won){ // clean data-only end screen: no gameplay HUD, no prompt
   ['Relics carried',`${S.relics.length} / 14`],['Hull remaining',`${Math.max(0,S.hp)} / ${S.maxhp}`],['Run time',S.finalTime||'—']];
  rows.forEach(([k,v],i)=>{const y=252+i*42;txt(k,470,y,24,'#5a6b84','left',800);txt(String(v),1130,y,26,INK,'right',900);
   if(i<rows.length-1){g.strokeStyle='#17365d18';g.lineWidth=2;g.beginPath();g.moveTo(470,y+21);g.lineTo(1130,y+21);g.stroke();}});
- txt('FINAL SCORE',800,728,30,CORAL,'center',900);
- txt(S.score.toLocaleString('en-US'),800,800,104,INK,'center',900);
- boatNami(g,238,742,.62,T);beast(g,'gull',1370,720,.62,T);
- if(won)for(let i=0;i<26;i++){const x=i%2?90+(i*53)%250:1260+(i*47)%260,y=200+(i*89)%600;poly(g,[[x,y-13],[x+5,y-4],[x+14,y-3],[x+7,y+4],[x+9,y+13],[x,y+7],[x-9,y+13],[x-7,y+4],[x-14,y-3],[x-5,y-4]],[SUN,CORAL,TEAL,PINK][i%4],null);}}
+ txt('FINAL SCORE',800,714,34,CORAL,'center',900);
+ txt(S.score.toLocaleString('en-US'),800,800,120,INK,'center',900);
+ boatNami(g,238,742,.62,T);beast(g,'gull',1370,720,.62,T);}
 function drawTitle(){g.fillStyle='#17365d55';g.fillRect(0,0,1600,900);panel(330,190,940,520);
  txt('PAPER TIDE',800,282,84,INK,'center',900);
  txt('27 Islands, One Paper Boat',800,344,34,CORAL,'center',900);
@@ -410,7 +438,7 @@ function setupShot(kind){shotRun();
   S.log='One reef from the FINAL BOSS.';}
  else if(kind==='draft'){S.hp=52;S.gold=386;S.floor=25;S.rewardGold=44;
   S.newRelic=RELICS.find(r=>r.id==='moon-pearl');
-  S.draft={choices:['tsunami','leviathan','unfold'],kind:'elite'};S.screen='draft';}
+  S.draft={choices:['tsunami','fortress','thousand'],kind:'elite'};S.screen='draft';}
  else if(kind==='climax'){S.hp=47;S.gold=386;S.floor=27;S.stats.floors=27;
   S.deck.push({id:'tsunami',up:0}); // the drafted card, now 23
   const boss=spawnEnemy(ENEMIES.find(e=>e.id==='boss3'));boss.hp=118;boss.maxhp=340;boss.phase=3;boss.intent=['ATK',20];boss.torn=2;boss.soak=3;boss.str=2;
@@ -464,6 +492,9 @@ function frame(now){T=now/1000;const dt=Math.min(.05,(now-last)/1000);last=now;
  else if(S.screen==='victory')drawEnd(true);
  else if(S.screen==='defeat')drawEnd(false);
  for(const f of S.floaters){g.save();g.globalAlpha=clamp(1.4-f.t,0,1);
+  g.font=`900 ${f.size}px "Trebuchet MS",Verdana,sans-serif`;g.textAlign='center';g.textBaseline='middle';
+  g.lineJoin='round';g.miterLimit=2;g.strokeStyle='#fff';g.lineWidth=Math.max(6,f.size*.14);
+  g.strokeText(f.text,f.x,f.y);
   g.shadowColor='#fff';g.shadowBlur=10;txt(f.text,f.x,f.y,f.size,f.color,'center',900);g.restore();}
  if(!S.started)drawTitle();
  requestAnimationFrame(frame);}

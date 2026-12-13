@@ -1,4 +1,4 @@
-# PAPER TIDE: 27 Islands, One Paper Boat
+# PAPER TIDE: 27 Islands — 40-Card Origami Deckbuilder
 
 [![make.fun competition](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600.svg)
 [![rank](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/hiduplahzomb/best-roguelike-deckbuilder-game-20261212-1600-ka-r2/rank.svg)](https://make.fun/badge/best-roguelike-deckbuilder-game-20261212-1600/hiduplahzomb/best-roguelike-deckbuilder-game-20261212-1600-ka-r2/rank.svg)
